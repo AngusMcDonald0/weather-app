@@ -15,16 +15,15 @@ export function formatTime(isoString: string): string {
   return date.toLocaleTimeString('en-AU', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Australia/Sydney',
   });
 }
 
-export function formatDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00Z`);
+export function formatDate(localDate: string): string {
+  // localDate is YYYY-MM-DD in browser local timezone; use noon to avoid DST shifts
+  const date = new Date(`${localDate}T12:00:00`);
   return date.toLocaleDateString('en-AU', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    timeZone: 'UTC',
   });
 }

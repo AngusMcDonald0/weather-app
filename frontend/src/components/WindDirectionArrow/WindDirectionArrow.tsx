@@ -9,7 +9,7 @@ export function WindDirectionArrow({ directionDeg, size = 40 }: Props) {
       width={size}
       height={size}
       viewBox="0 0 40 40"
-      style={{ transform: `rotate(${directionDeg}deg)`, display: 'block' }}
+      style={{ transform: `rotate(${directionDeg + 180}deg)`, display: 'block' }}
       aria-hidden="true"
     >
       <line

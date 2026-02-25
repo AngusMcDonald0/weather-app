@@ -37,9 +37,9 @@ export class ClimateService {
     const dewpointC =
       tempC !== null && humidity !== null ? estimateDewpoint(tempC, humidity) : null;
 
-    const cloudbaseFt =
+    const cloudbaseM =
       tempC !== null && dewpointC !== null
-        ? Math.max(0, Math.round((tempC - dewpointC) * 400))
+        ? Math.max(0, Math.round((tempC - dewpointC) * 122))
         : null;
 
     const wind: WindReading = {
@@ -53,7 +53,7 @@ export class ClimateService {
       geohash,
       observedAt: obsData.metadata.observation_time,
       cloudbase: {
-        valueFt: cloudbaseFt,
+        valueM: cloudbaseM,
         surfaceTempC: tempC,
         dewpointC,
       },
@@ -79,9 +79,9 @@ export class ClimateService {
       const tempC = entry.temp ?? null;
       const dewpointC = entry.dew_point ?? null;
 
-      const cloudbaseFt =
+      const cloudbaseM =
         tempC !== null && dewpointC !== null
-          ? Math.max(0, Math.round((tempC - dewpointC) * 400))
+          ? Math.max(0, Math.round((tempC - dewpointC) * 122))
           : null;
 
       const wind: WindReading = {
@@ -94,11 +94,11 @@ export class ClimateService {
       const slot: ForecastSlot = {
         time: entry.time,
         tempC,
-        cloudbaseFt,
+        cloudbaseM,
         wind,
       };
 
-      // Group by UTC date (BOM times are UTC; use as-is)
+      // Group by UTC date; frontend will regroup by local date
       const date = entry.time.slice(0, 10);
       if (!dayMap.has(date)) {
         dayMap.set(date, []);

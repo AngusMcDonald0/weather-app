@@ -9,7 +9,7 @@ export interface WeatherAnalysisResponse {
   geohash: string;
   observedAt: string;
   cloudbase: {
-    valueFt: number | null;
+    valueM: number | null;
     surfaceTempC: number | null;
     dewpointC: number | null;
   };

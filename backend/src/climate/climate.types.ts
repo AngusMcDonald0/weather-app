@@ -55,7 +55,7 @@ export interface WeatherAnalysisResponse {
   geohash: string;
   observedAt: string;
   cloudbase: {
-    valueFt: number | null;
+    valueM: number | null;
     surfaceTempC: number | null;
     dewpointC: number | null;
   };
@@ -65,7 +65,7 @@ export interface WeatherAnalysisResponse {
 export interface ForecastSlot {
   time: string;
   tempC: number | null;
-  cloudbaseFt: number | null;
+  cloudbaseM: number | null;
   wind: WindReading;
 }
 

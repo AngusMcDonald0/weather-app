@@ -3,7 +3,7 @@ import type { WindReading } from './weather';
 export interface ForecastSlot {
   time: string;
   tempC: number | null;
-  cloudbaseFt: number | null;
+  cloudbaseM: number | null;
   wind: WindReading;
 }
 

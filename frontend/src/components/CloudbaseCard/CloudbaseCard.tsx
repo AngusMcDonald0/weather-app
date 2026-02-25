@@ -5,21 +5,21 @@ interface Props {
   cloudbase: WeatherAnalysisResponse['cloudbase'];
 }
 
-function cloudbaseColor(ft: number | null): string {
-  if (ft === null) return styles.neutral;
-  if (ft >= 4000) return styles.good;
-  if (ft >= 1500) return styles.caution;
+function cloudbaseColor(m: number | null): string {
+  if (m === null) return styles.neutral;
+  if (m >= 1200) return styles.good;
+  if (m >= 500) return styles.caution;
   return styles.poor;
 }
 
 export function CloudbaseCard({ cloudbase }: Props) {
-  const { valueFt, surfaceTempC, dewpointC } = cloudbase;
+  const { valueM, surfaceTempC, dewpointC } = cloudbase;
 
   return (
     <div className={styles.card}>
       <h3 className={styles.title}>Cloudbase</h3>
-      <div className={`${styles.value} ${cloudbaseColor(valueFt)}`}>
-        {valueFt !== null ? `${valueFt.toLocaleString()} ft` : '—'}
+      <div className={`${styles.value} ${cloudbaseColor(valueM)}`}>
+        {valueM !== null ? `${valueM.toLocaleString()} m` : '—'}
       </div>
       <div className={styles.meta}>
         {surfaceTempC !== null && <span>T {surfaceTempC}°C</span>}
