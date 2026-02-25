@@ -1,0 +1,54 @@
+.card {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 1.25rem;
+  min-width: 160px;
+}
+
+.title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin: 0 0 0.75rem;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.arrow {
+  color: #60a5fa;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.speed {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1;
+}
+
+.direction {
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+
+.gust {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.noData {
+  color: #475569;
+  font-size: 0.875rem;
+  margin: 0;
+}

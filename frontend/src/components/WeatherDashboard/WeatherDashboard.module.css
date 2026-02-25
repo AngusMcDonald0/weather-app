@@ -1,0 +1,36 @@
+.section {
+  margin-bottom: 2rem;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.locationName {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin: 0;
+}
+
+.observedAt {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.status {
+  color: #94a3b8;
+}
+
+.error {
+  color: #f87171;
+}

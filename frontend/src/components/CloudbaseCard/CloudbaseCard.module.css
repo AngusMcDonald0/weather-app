@@ -1,0 +1,52 @@
+.card {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 1.25rem;
+  min-width: 160px;
+}
+
+.title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin: 0 0 0.5rem;
+}
+
+.value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.good {
+  color: #4ade80;
+}
+
+.caution {
+  color: #fb923c;
+}
+
+.poor {
+  color: #f87171;
+}
+
+.neutral {
+  color: #94a3b8;
+}
+
+.meta {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+}
+
+.method {
+  font-size: 0.65rem;
+  color: #334155;
+  margin: 0;
+}

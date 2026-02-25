@@ -1,0 +1,114 @@
+.section {
+  margin-bottom: 2rem;
+}
+
+.heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 1rem;
+}
+
+.dayTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.dayTab {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dayTab:hover {
+  background: #293548;
+}
+
+.dayTab.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #1e293b;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  border-bottom: 1px solid #334155;
+}
+
+.row td {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #0f172a;
+  color: #cbd5e1;
+}
+
+.row:last-child td {
+  border-bottom: none;
+}
+
+.time {
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.temp {
+  color: #fbbf24;
+}
+
+.cloudbase {
+  font-weight: 600;
+}
+
+.wind {
+  white-space: nowrap;
+}
+
+.windInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.compass {
+  color: #94a3b8;
+  font-size: 0.75rem;
+}
+
+.gust {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.status {
+  color: #94a3b8;
+}
+
+.error {
+  color: #f87171;
+}
