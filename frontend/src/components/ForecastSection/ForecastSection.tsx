@@ -65,6 +65,12 @@ function SlotRow({ slot }: { slot: ForecastSlot }) {
   );
 }
 
+function isDayFlyable(day: LocalDay): boolean {
+  return day.slots.some(
+    slot => slot.cloudbaseM >= 1500 && slot.wind1500m.speedKmh <= 15,
+  );
+}
+
 function groupByLocalDay(days: { slots: ForecastSlot[] }[]): LocalDay[] {
   const map = new Map<string, ForecastSlot[]>();
 
@@ -106,7 +112,11 @@ export function ForecastSection({ lat, lon }: Props) {
         {localDays.map((d, i) => (
           <button
             key={d.date}
-            className={`${styles.dayTab} ${i === selectedDay ? styles.active : ''}`}
+            className={[
+              styles.dayTab,
+              i === selectedDay ? styles.active : '',
+              isDayFlyable(d) ? styles.flyable : '',
+            ].join(' ')}
             onClick={() => setSelectedDay(i)}
           >
             {formatDate(d.date)}

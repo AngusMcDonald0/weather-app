@@ -39,6 +39,22 @@
   color: #fff;
 }
 
+.dayTab.flyable {
+  background: #2a2208;
+  border-color: #6b570e;
+  color: #c9a62a;
+}
+
+.dayTab.flyable:hover {
+  background: #362d0f;
+}
+
+.dayTab.flyable.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+
 .tableWrap {
   overflow-x: auto;
   border-radius: 10px;
