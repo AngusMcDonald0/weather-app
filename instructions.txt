@@ -1,0 +1,134 @@
+================================================================================
+  WEATHER APP — LOCAL & DEPLOYMENT INSTRUCTIONS
+================================================================================
+
+--------------------------------------------------------------------------------
+  RUNNING LOCALLY
+--------------------------------------------------------------------------------
+
+Three services must all be running at the same time. Open three terminals.
+
+Prerequisites:
+  - Node.js 20+
+  - Python 3.12+ with pip
+  - A Python virtual environment set up in gfs-service/.venv/
+
+-- Terminal 1: GFS Service (FastAPI) --
+
+  cd gfs-service
+  .venv/Scripts/activate        # Windows
+  # source .venv/bin/activate   # Mac/Linux
+  uvicorn app.main:app --reload --port 8000
+
+-- Terminal 2: Backend (NestJS) --
+
+  cd backend
+  npm install                   # first time only
+  npm run start:dev
+
+-- Terminal 3: Frontend (React/Vite) --
+
+  cd frontend
+  npm install                   # first time only
+  npm run dev
+
+Frontend runs at:   http://localhost:5173
+Backend API at:     http://localhost:3002
+GFS service at:     http://localhost:8000
+
+Environment files (already configured for local):
+  backend/.env                  — GFS_SERVICE_URL, FRONTEND_URL, PORT, etc.
+  frontend/.env.development     — VITE_API_BASE_URL=http://localhost:3002
+
+
+--------------------------------------------------------------------------------
+  GCP DEPLOYMENT  (PowerShell, from repo root)
+--------------------------------------------------------------------------------
+
+Run once — initial setup:
+
+  gcloud auth login
+  gcloud config set project YOUR_PROJECT_ID
+  gcloud auth configure-docker gcr.io
+
+Deploy all three services (in order):
+
+  $PROJECT_ID="YOUR_PROJECT_ID"
+  $REGION="australia-southeast1"
+
+  # 1. GFS service
+  docker build -t gcr.io/$PROJECT_ID/gfs-service gfs-service/
+  docker push gcr.io/$PROJECT_ID/gfs-service
+  gcloud run deploy gfs-service `
+    --image gcr.io/$PROJECT_ID/gfs-service `
+    --region $REGION --platform managed --allow-unauthenticated `
+    --memory 2Gi `
+    --set-env-vars "HERBIE_CACHE_DIR=/tmp/herbie_cache,CACHE_TTL_SECONDS=1800"
+
+  $GFS_URL=$(gcloud run services describe gfs-service --region $REGION --format 'value(status.url)')
+
+  # 2. Backend
+  docker build -t gcr.io/$PROJECT_ID/weather-backend backend/
+  docker push gcr.io/$PROJECT_ID/weather-backend
+  gcloud run deploy weather-backend `
+    --image gcr.io/$PROJECT_ID/weather-backend `
+    --region $REGION --platform managed --allow-unauthenticated `
+    --set-env-vars "GFS_SERVICE_URL=$GFS_URL,GEOCODING_API_URL=https://geocoding-api.open-meteo.com/v1,FRONTEND_URL=placeholder"
+
+  $BACKEND_URL=$(gcloud run services describe weather-backend --region $REGION --format 'value(status.url)')
+
+  # 3. Frontend
+  docker build --build-arg VITE_API_BASE_URL=$BACKEND_URL `
+    -t gcr.io/$PROJECT_ID/weather-frontend frontend/
+  docker push gcr.io/$PROJECT_ID/weather-frontend
+  gcloud run deploy weather-frontend `
+    --image gcr.io/$PROJECT_ID/weather-frontend `
+    --region $REGION --platform managed --allow-unauthenticated
+
+  $FRONTEND_URL=$(gcloud run services describe weather-frontend --region $REGION --format 'value(status.url)')
+
+  # 4. Update backend CORS with real frontend URL
+  gcloud run services update weather-backend `
+    --region $REGION `
+    --update-env-vars "FRONTEND_URL=$FRONTEND_URL"
+
+  Write-Host "Done! Frontend: $FRONTEND_URL"
+
+Note: VITE_API_BASE_URL is baked into the frontend bundle at build time.
+If the backend URL ever changes, rebuild and redeploy the frontend image.
+
+
+--------------------------------------------------------------------------------
+  STOP / START ON GCP  (PowerShell)
+--------------------------------------------------------------------------------
+
+Cloud Run scales to zero automatically when idle — no charges when not in use.
+Use these commands only if you want to manually take the app offline.
+
+Stop (set traffic to zero):
+
+  $REGION="australia-southeast1"
+  gcloud run services update-traffic weather-frontend --to-revisions=LATEST=0 --region $REGION
+  gcloud run services update-traffic weather-backend  --to-revisions=LATEST=0 --region $REGION
+  gcloud run services update-traffic gfs-service      --to-revisions=LATEST=0 --region $REGION
+
+Start (restore traffic):
+
+  $REGION="australia-southeast1"
+  gcloud run services update-traffic weather-frontend --to-latest --region $REGION
+  gcloud run services update-traffic weather-backend  --to-latest --region $REGION
+  gcloud run services update-traffic gfs-service      --to-latest --region $REGION
+
+
+--------------------------------------------------------------------------------
+  MONITORING
+--------------------------------------------------------------------------------
+
+  GCP Console → Cloud Run → click a service:
+    Logs tab     — live and historical logs
+    Metrics tab  — request count, latency, CPU/memory
+
+  All services at once:
+    Logging → Logs Explorer → filter by resource type "Cloud Run Revision"
+
+================================================================================
