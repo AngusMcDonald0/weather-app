@@ -1,14 +1,25 @@
-export interface BomLocationResult {
-  geohash: string;
-  id: string;
+// Open-Meteo geocoding API response shape
+export interface GeocodingApiResult {
+  id: number;
   name: string;
-  postcode: string;
-  state: string;
+  latitude: number;
+  longitude: number;
+  country: string;
+  country_code: string;
+  admin1?: string;
+  timezone?: string;
 }
 
+export interface GeocodingApiResponse {
+  results?: GeocodingApiResult[];
+  generationtime_ms?: number;
+}
+
+// App output type
 export interface LocationResult {
-  geohash: string; // truncated to 6 chars for BOM API compatibility
   name: string;
-  state: string;
-  postcode: string;
+  country: string;
+  admin1?: string;   // state / province equivalent
+  lat: number;
+  lon: number;
 }

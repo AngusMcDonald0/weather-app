@@ -15,7 +15,10 @@ export function LocationSearch({ onSelect }: Props) {
   const { data: results, isFetching } = useLocationSearch(inputValue);
 
   function handleSelect(location: LocationResult) {
-    setInputValue(`${location.name}, ${location.state}`);
+    const display = location.admin1
+      ? `${location.name}, ${location.admin1}`
+      : `${location.name}, ${location.country}`;
+    setInputValue(display);
     setIsOpen(false);
     onSelect(location);
   }
@@ -43,14 +46,14 @@ export function LocationSearch({ onSelect }: Props) {
         <ul className={styles.dropdown} role="listbox">
           {results.map((loc) => (
             <li
-              key={loc.geohash}
+              key={`${loc.lat}:${loc.lon}`}
               role="option"
               className={styles.option}
               onMouseDown={() => handleSelect(loc)}
             >
               <span className={styles.name}>{loc.name}</span>
               <span className={styles.meta}>
-                {loc.state} {loc.postcode}
+                {loc.admin1 ? `${loc.admin1}, ` : ''}{loc.country}
               </span>
             </li>
           ))}

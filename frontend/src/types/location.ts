@@ -1,6 +1,7 @@
 export interface LocationResult {
-  geohash: string;
   name: string;
-  state: string;
-  postcode: string;
+  country: string;
+  admin1?: string;   // state / province, if available
+  lat: number;
+  lon: number;
 }

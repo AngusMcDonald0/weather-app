@@ -1,81 +1,91 @@
-// BOM Observations response
-export interface BomObservationData {
-  temp: number | null;
-  humidity: number | null;
-  wind: {
-    speed_kilometre: number | null;
-    speed_knot: number | null;
-    direction: string | null; // compass string e.g. "SSE"
-  } | null;
-  gust: {
-    speed_kilometre: number | null;
-    speed_knot: number | null;
-  } | null;
+// ── GFS Python service response types (internal snake_case) ──────────────────
+
+export interface GfsWindReading {
+  speed_ms: number;
+  speed_kmh: number;
+  direction_deg: number;
+  direction_compass: string;
+  gust_kmh: number | null;
 }
 
-export interface BomObservationsResponse {
-  data: BomObservationData;
-  metadata: {
-    issue_time: string;
-    observation_time: string;
-  };
+export interface GfsSurface {
+  temp_c: number;
+  dewpoint_c: number;
+  cloudbase_m: number;
 }
 
-// BOM Hourly Forecast response
-export interface BomForecastEntry {
-  time: string;
-  temp: number | null;
-  dew_point: number | null;
-  relative_humidity: number | null;
-  wind: {
-    speed_kilometre: number | null;
-    speed_knot: number | null;
-    direction: string | null; // compass string
-    gust_speed_kilometre: number | null;
-    gust_speed_knot: number | null;
-  } | null;
+export interface GfsPressureLevel {
+  pressure_hpa: number;
+  height_m: number | null;
+  temp_c: number;
+  dewpoint_c: number;
+  wind: GfsWindReading;
 }
 
-export interface BomForecastResponse {
-  data: BomForecastEntry[];
-  metadata: {
-    issue_time: string;
-  };
+export interface GfsVerticalProfile {
+  lat: number;
+  lon: number;
+  model_run: string;
+  valid_time: string;
+  forecast_hour: number;
+  surface: GfsSurface;
+  wind: GfsWindReading;
+  levels: GfsPressureLevel[];
 }
 
-// API output types
+export interface GfsForecastSlot {
+  valid_time: string;
+  forecast_hour: number;
+  temp_c: number;
+  dewpoint_c: number;
+  cloudbase_m: number;
+  wind: GfsWindReading;
+}
+
+export interface GfsForecastResponse {
+  lat: number;
+  lon: number;
+  model_run: string;
+  slots: GfsForecastSlot[];
+}
+
+// ── API output types (camelCase, sent to frontend) ────────────────────────────
+
 export interface WindReading {
-  speedKmh: number | null;
-  directionDeg: number | null;
-  directionCompass: string | null;
+  speedKmh: number;
+  directionDeg: number;
+  directionCompass: string;
   gustKmh: number | null;
 }
 
 export interface WeatherAnalysisResponse {
-  geohash: string;
-  observedAt: string;
+  lat: number;
+  lon: number;
+  validAt: string;     // GFS model valid time (replaces BOM observedAt)
+  modelRun: string;
   cloudbase: {
-    valueM: number | null;
-    surfaceTempC: number | null;
-    dewpointC: number | null;
+    valueM: number;
+    surfaceTempC: number;
+    dewpointC: number;
   };
   wind: WindReading;
 }
 
 export interface ForecastSlot {
   time: string;
-  tempC: number | null;
-  cloudbaseM: number | null;
+  tempC: number;
+  cloudbaseM: number;
   wind: WindReading;
 }
 
 export interface DayForecast {
-  date: string; // YYYY-MM-DD in local time
+  date: string;   // YYYY-MM-DD UTC
   slots: ForecastSlot[];
 }
 
 export interface ForecastResponse {
-  geohash: string;
+  lat: number;
+  lon: number;
   issuedAt: string;
   days: DayForecast[];
 }

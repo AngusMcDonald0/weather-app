@@ -1,0 +1,4 @@
+gfs-service/.venv/
+gfs-service/__pycache__/
+gfs-service/app/__pycache__/
+gfs-service/.env

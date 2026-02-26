@@ -2,8 +2,8 @@ import type { WindReading } from './weather';
 
 export interface ForecastSlot {
   time: string;
-  tempC: number | null;
-  cloudbaseM: number | null;
+  tempC: number;
+  cloudbaseM: number;
   wind: WindReading;
 }
 
@@ -13,7 +13,8 @@ export interface DayForecast {
 }
 
 export interface ForecastResponse {
-  geohash: string;
+  lat: number;
+  lon: number;
   issuedAt: string;
   days: DayForecast[];
 }

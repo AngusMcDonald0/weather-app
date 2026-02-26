@@ -6,7 +6,8 @@ import { formatDate, formatTime } from '../../utils/wind';
 import styles from './ForecastSection.module.css';
 
 interface Props {
-  geohash: string;
+  lat: number;
+  lon: number;
 }
 
 interface LocalDay {
@@ -74,8 +75,8 @@ function groupByLocalDay(days: { slots: ForecastSlot[] }[]): LocalDay[] {
     .map(([date, slots]) => ({ date, slots }));
 }
 
-export function ForecastSection({ geohash }: Props) {
-  const { data, isLoading, isError } = useForecast(geohash);
+export function ForecastSection({ lat, lon }: Props) {
+  const { data, isLoading, isError } = useForecast(lat, lon);
   const [selectedDay, setSelectedDay] = useState(0);
 
   if (isLoading) return <p className={styles.status}>Loading forecast…</p>;

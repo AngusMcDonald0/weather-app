@@ -3,14 +3,14 @@ import { HttpModule } from '@nestjs/axios';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClimateController } from './climate.controller';
 import { ClimateService } from './climate.service';
-import { bomHttpModuleConfig } from '../bom/bom-http.config';
+import { gfsHttpModuleConfig } from '../gfs/gfs-http.config';
 
 @Module({
   imports: [
     HttpModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: bomHttpModuleConfig,
+      useFactory: gfsHttpModuleConfig,
     }),
   ],
   controllers: [ClimateController],

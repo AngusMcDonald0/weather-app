@@ -4,17 +4,18 @@ import { WindCard } from '../WindCard/WindCard';
 import styles from './WeatherDashboard.module.css';
 
 interface Props {
-  geohash: string;
+  lat: number;
+  lon: number;
   locationName: string;
 }
 
-export function WeatherDashboard({ geohash, locationName }: Props) {
-  const { data, isLoading, isError } = useWeather(geohash);
+export function WeatherDashboard({ lat, lon, locationName }: Props) {
+  const { data, isLoading, isError } = useWeather(lat, lon);
 
   if (isLoading) return <p className={styles.status}>Loading current conditions…</p>;
   if (isError || !data) return <p className={styles.error}>Failed to load weather data.</p>;
 
-  const observedAt = new Date(data.observedAt).toLocaleTimeString('en-AU', {
+  const validAt = new Date(data.validAt).toLocaleTimeString('en-AU', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -23,7 +24,7 @@ export function WeatherDashboard({ geohash, locationName }: Props) {
     <section className={styles.section}>
       <div className={styles.header}>
         <h2 className={styles.locationName}>{locationName}</h2>
-        <span className={styles.observedAt}>Observed {observedAt}</span>
+        <span className={styles.observedAt}>Valid {validAt}</span>
       </div>
       <div className={styles.cards}>
         <CloudbaseCard cloudbase={data.cloudbase} />

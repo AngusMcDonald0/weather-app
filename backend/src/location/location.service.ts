@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
-import { BomLocationResult, LocationResult } from './location.types';
+import { GeocodingApiResponse, LocationResult } from './location.types';
 
 @Injectable()
 export class LocationService {
@@ -10,18 +10,19 @@ export class LocationService {
   async search(query: string): Promise<LocationResult[]> {
     try {
       const { data } = await firstValueFrom(
-        this.http.get<{ data: BomLocationResult[] }>('/locations', {
-          params: { search: query },
+        this.http.get<GeocodingApiResponse>('/search', {
+          params: { name: query, count: 10, format: 'json' },
         }),
       );
-      return (data.data ?? []).slice(0, 10).map((loc) => ({
-        geohash: loc.geohash.slice(0, 6),
+      return (data.results ?? []).map((loc) => ({
         name: loc.name,
-        state: loc.state,
-        postcode: loc.postcode,
+        country: loc.country,
+        admin1: loc.admin1,
+        lat: loc.latitude,
+        lon: loc.longitude,
       }));
     } catch {
-      throw new InternalServerErrorException('Failed to fetch BOM locations');
+      throw new InternalServerErrorException('Failed to fetch geocoding results');
     }
   }
 }

@@ -12,7 +12,7 @@ export default function App() {
     <div className={styles.app}>
       <header className={styles.header}>
         <h1 className={styles.title}>Weather Analysis</h1>
-        <p className={styles.subtitle}>Cloudbase &amp; wind for Australian locations</p>
+        <p className={styles.subtitle}>Cloudbase &amp; wind — GFS model data</p>
       </header>
 
       <main className={styles.main}>
@@ -23,10 +23,15 @@ export default function App() {
         {selectedLocation && (
           <>
             <WeatherDashboard
-              geohash={selectedLocation.geohash}
-              locationName={`${selectedLocation.name}, ${selectedLocation.state}`}
+              lat={selectedLocation.lat}
+              lon={selectedLocation.lon}
+              locationName={
+                selectedLocation.admin1
+                  ? `${selectedLocation.name}, ${selectedLocation.admin1}`
+                  : `${selectedLocation.name}, ${selectedLocation.country}`
+              }
             />
-            <ForecastSection geohash={selectedLocation.geohash} />
+            <ForecastSection lat={selectedLocation.lat} lon={selectedLocation.lon} />
           </>
         )}
       </main>

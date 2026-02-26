@@ -1,17 +1,19 @@
 export interface WindReading {
-  speedKmh: number | null;
-  directionDeg: number | null;
-  directionCompass: string | null;
+  speedKmh: number;
+  directionDeg: number;
+  directionCompass: string;
   gustKmh: number | null;
 }
 
 export interface WeatherAnalysisResponse {
-  geohash: string;
-  observedAt: string;
+  lat: number;
+  lon: number;
+  validAt: string;    // GFS model valid time (replaces observedAt)
+  modelRun: string;
   cloudbase: {
-    valueM: number | null;
-    surfaceTempC: number | null;
-    dewpointC: number | null;
+    valueM: number;
+    surfaceTempC: number;
+    dewpointC: number;
   };
   wind: WindReading;
 }

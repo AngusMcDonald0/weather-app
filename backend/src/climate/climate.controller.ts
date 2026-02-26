@@ -8,11 +8,11 @@ export class ClimateController {
 
   @Get()
   getWeather(@Query() query: GetWeatherDto) {
-    return this.climateService.getWeather(query.geohash);
+    return this.climateService.getWeather(query.lat, query.lon);
   }
 
   @Get('forecast')
   getForecast(@Query() query: GetWeatherDto) {
-    return this.climateService.getForecast(query.geohash);
+    return this.climateService.getForecast(query.lat, query.lon);
   }
 }

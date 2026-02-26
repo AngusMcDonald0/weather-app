@@ -2,15 +2,14 @@ import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import {
-  BomObservationsResponse,
-  BomForecastResponse,
+  GfsVerticalProfile,
+  GfsForecastResponse,
   WeatherAnalysisResponse,
   ForecastResponse,
   DayForecast,
   ForecastSlot,
   WindReading,
 } from './climate.types';
-import { compassToDeg, estimateDewpoint } from '../bom/wind.util';
 
 @Injectable()
 export class ClimateService {
@@ -18,92 +17,72 @@ export class ClimateService {
 
   constructor(private readonly http: HttpService) {}
 
-  async getWeather(geohash: string): Promise<WeatherAnalysisResponse> {
-    let obsData: BomObservationsResponse;
-    try {
-      const { data } = await firstValueFrom(
-        this.http.get<BomObservationsResponse>(`/locations/${geohash}/observations`),
-      );
-      obsData = data;
-    } catch (err) {
-      this.logger.error(`BOM observations fetch failed for ${geohash}`, err);
-      throw new InternalServerErrorException('Failed to fetch BOM observations');
-    }
-
-    const obs = obsData.data;
-    const tempC = obs.temp ?? null;
-    const humidity = obs.humidity ?? null;
-
-    const dewpointC =
-      tempC !== null && humidity !== null ? estimateDewpoint(tempC, humidity) : null;
-
-    const cloudbaseM =
-      tempC !== null && dewpointC !== null
-        ? Math.max(0, Math.round((tempC - dewpointC) * 122))
-        : null;
-
-    const wind: WindReading = {
-      speedKmh: obs.wind?.speed_kilometre ?? null,
-      directionDeg: compassToDeg(obs.wind?.direction ?? null),
-      directionCompass: obs.wind?.direction ?? null,
-      gustKmh: obs.gust?.speed_kilometre ?? null,
-    };
-
+  private mapWind(gw: {
+    speed_kmh: number;
+    direction_deg: number;
+    direction_compass: string;
+    gust_kmh: number | null;
+  }): WindReading {
     return {
-      geohash,
-      observedAt: obsData.metadata.observation_time,
-      cloudbase: {
-        valueM: cloudbaseM,
-        surfaceTempC: tempC,
-        dewpointC,
-      },
-      wind,
+      speedKmh: gw.speed_kmh,
+      directionDeg: gw.direction_deg,
+      directionCompass: gw.direction_compass,
+      gustKmh: gw.gust_kmh,
     };
   }
 
-  async getForecast(geohash: string): Promise<ForecastResponse> {
-    let forecastData: BomForecastResponse;
+  async getWeather(lat: number, lon: number): Promise<WeatherAnalysisResponse> {
+    let profile: GfsVerticalProfile;
     try {
       const { data } = await firstValueFrom(
-        this.http.get<BomForecastResponse>(`/locations/${geohash}/forecasts/hourly`),
+        this.http.get<GfsVerticalProfile>('/point', { params: { lat, lon, fxx: 0 } }),
+      );
+      profile = data;
+    } catch (err) {
+      this.logger.error(`GFS point fetch failed for ${lat},${lon}`, err);
+      throw new InternalServerErrorException('Failed to fetch GFS point data');
+    }
+
+    return {
+      lat,
+      lon,
+      validAt: profile.valid_time,
+      modelRun: profile.model_run,
+      cloudbase: {
+        valueM: profile.surface.cloudbase_m,
+        surfaceTempC: profile.surface.temp_c,
+        dewpointC: profile.surface.dewpoint_c,
+      },
+      wind: this.mapWind(profile.wind),
+    };
+  }
+
+  async getForecast(lat: number, lon: number): Promise<ForecastResponse> {
+    let forecastData: GfsForecastResponse;
+    try {
+      const { data } = await firstValueFrom(
+        this.http.get<GfsForecastResponse>('/forecast', { params: { lat, lon } }),
       );
       forecastData = data;
     } catch (err) {
-      this.logger.error(`BOM forecast fetch failed for ${geohash}`, err);
-      throw new InternalServerErrorException('Failed to fetch BOM forecast');
+      this.logger.error(`GFS forecast fetch failed for ${lat},${lon}`, err);
+      throw new InternalServerErrorException('Failed to fetch GFS forecast');
     }
 
     const dayMap = new Map<string, ForecastSlot[]>();
 
-    for (const entry of forecastData.data) {
-      const tempC = entry.temp ?? null;
-      const dewpointC = entry.dew_point ?? null;
-
-      const cloudbaseM =
-        tempC !== null && dewpointC !== null
-          ? Math.max(0, Math.round((tempC - dewpointC) * 122))
-          : null;
-
-      const wind: WindReading = {
-        speedKmh: entry.wind?.speed_kilometre ?? null,
-        directionDeg: compassToDeg(entry.wind?.direction ?? null),
-        directionCompass: entry.wind?.direction ?? null,
-        gustKmh: entry.wind?.gust_speed_kilometre ?? null,
+    for (const slot of forecastData.slots) {
+      const fs: ForecastSlot = {
+        time: slot.valid_time,
+        tempC: slot.temp_c,
+        cloudbaseM: slot.cloudbase_m,
+        wind: this.mapWind(slot.wind),
       };
 
-      const slot: ForecastSlot = {
-        time: entry.time,
-        tempC,
-        cloudbaseM,
-        wind,
-      };
-
-      // Group by UTC date; frontend will regroup by local date
-      const date = entry.time.slice(0, 10);
-      if (!dayMap.has(date)) {
-        dayMap.set(date, []);
-      }
-      dayMap.get(date)!.push(slot);
+      // Group by UTC date; frontend regroups by local date
+      const date = slot.valid_time.slice(0, 10);
+      if (!dayMap.has(date)) dayMap.set(date, []);
+      dayMap.get(date)!.push(fs);
     }
 
     const days: DayForecast[] = Array.from(dayMap.entries()).map(
@@ -111,8 +90,9 @@ export class ClimateService {
     );
 
     return {
-      geohash,
-      issuedAt: forecastData.metadata.issue_time,
+      lat,
+      lon,
+      issuedAt: forecastData.model_run,
       days,
     };
   }
