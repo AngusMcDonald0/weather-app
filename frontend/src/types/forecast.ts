@@ -5,6 +5,9 @@ export interface ForecastSlot {
   tempC: number;
   cloudbaseM: number;
   wind: WindReading;
+  wind1000m: WindReading;
+  wind1500m: WindReading;
+  wind2000m: WindReading;
 }
 
 export interface DayForecast {

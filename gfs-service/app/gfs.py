@@ -32,7 +32,10 @@ _CURRENT_VARS = (
 )
 _HOURLY_VARS = (
     "temperature_2m,dew_point_2m,"
-    "wind_speed_10m,wind_direction_10m,wind_gusts_10m"
+    "wind_speed_10m,wind_direction_10m,wind_gusts_10m,"
+    "wind_speed_900hPa,wind_direction_900hPa,"
+    "wind_speed_850hPa,wind_direction_850hPa,"
+    "wind_speed_800hPa,wind_direction_800hPa"
 )
 
 
@@ -126,12 +129,18 @@ def fetch_forecast(lat: float, lon: float) -> ForecastResponse:
     hourly  = data["hourly"]
     run_t   = _to_iso(cur["time"])
 
-    times  = hourly["time"]
-    temps  = hourly["temperature_2m"]
-    dpts   = hourly["dew_point_2m"]
-    speeds = hourly["wind_speed_10m"]
-    dirs   = hourly["wind_direction_10m"]
-    gusts  = hourly.get("wind_gusts_10m", [None] * len(times))
+    times    = hourly["time"]
+    temps    = hourly["temperature_2m"]
+    dpts     = hourly["dew_point_2m"]
+    speeds   = hourly["wind_speed_10m"]
+    dirs     = hourly["wind_direction_10m"]
+    gusts    = hourly.get("wind_gusts_10m", [None] * len(times))
+    spd_900  = hourly["wind_speed_900hPa"]
+    dir_900  = hourly["wind_direction_900hPa"]
+    spd_850  = hourly["wind_speed_850hPa"]
+    dir_850  = hourly["wind_direction_850hPa"]
+    spd_800  = hourly["wind_speed_800hPa"]
+    dir_800  = hourly["wind_direction_800hPa"]
 
     slots: list[ForecastSlot] = []
     for i, t in enumerate(times):
@@ -144,6 +153,9 @@ def fetch_forecast(lat: float, lon: float) -> ForecastResponse:
             dewpoint_c=td_c,
             cloudbase_m=lcl_height(t_c, td_c),
             wind=_make_wind(float(speeds[i]), float(dirs[i]), gusts[i]),
+            wind_1000m=_make_wind(float(spd_900[i]), float(dir_900[i]), None),
+            wind_1500m=_make_wind(float(spd_850[i]), float(dir_850[i]), None),
+            wind_2000m=_make_wind(float(spd_800[i]), float(dir_800[i]), None),
         ))
 
     result = ForecastResponse(lat=lat, lon=lon, model_run=run_t, slots=slots)

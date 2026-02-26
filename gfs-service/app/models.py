@@ -40,7 +40,10 @@ class ForecastSlot(BaseModel):
     temp_c: float
     dewpoint_c: float
     cloudbase_m: int
-    wind: WindReading
+    wind: WindReading       # 0m (surface, 10m AGL)
+    wind_1000m: WindReading  # ~1000m ASL (900 hPa)
+    wind_1500m: WindReading  # ~1500m ASL (850 hPa)
+    wind_2000m: WindReading  # ~2000m ASL (800 hPa)
 
 
 class ForecastResponse(BaseModel):

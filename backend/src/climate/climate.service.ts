@@ -77,6 +77,9 @@ export class ClimateService {
         tempC: slot.temp_c,
         cloudbaseM: slot.cloudbase_m,
         wind: this.mapWind(slot.wind),
+        wind1000m: this.mapWind(slot.wind_1000m),
+        wind1500m: this.mapWind(slot.wind_1500m),
+        wind2000m: this.mapWind(slot.wind_2000m),
       };
 
       // Group by UTC date; frontend regroups by local date

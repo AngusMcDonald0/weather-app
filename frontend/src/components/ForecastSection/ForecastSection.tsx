@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForecast } from '../../hooks/useForecast';
 import type { ForecastSlot } from '../../types/forecast';
+import type { WindReading } from '../../types/weather';
 import { WindDirectionArrow } from '../WindDirectionArrow/WindDirectionArrow';
 import { formatDate, formatTime } from '../../utils/wind';
 import styles from './ForecastSection.module.css';
@@ -22,33 +23,43 @@ function cloudbaseColor(m: number | null): string {
   return '#f87171';
 }
 
+const ALT_WINDS: { key: 'wind' | 'wind1000m' | 'wind1500m' | 'wind2000m'; label: string }[] = [
+  { key: 'wind',      label: '0m'    },
+  { key: 'wind1000m', label: '1000m' },
+  { key: 'wind1500m', label: '1500m' },
+  { key: 'wind2000m', label: '2000m' },
+];
+
+function AltWind({ wind, label }: { wind: WindReading; label: string }) {
+  return (
+    <span className={styles.altWind}>
+      <WindDirectionArrow directionDeg={wind.directionDeg} size={16} />
+      <span>{wind.speedKmh} km/h</span>
+      <span className={styles.compass}>{wind.directionCompass}</span>
+      {wind.gustKmh !== null && (
+        <span className={styles.gust}>G{wind.gustKmh}</span>
+      )}
+      <span className={styles.altLabel}>{label}</span>
+    </span>
+  );
+}
+
 function SlotRow({ slot }: { slot: ForecastSlot }) {
   return (
     <tr className={styles.row}>
-      <td className={styles.time}>{formatTime(slot.time)}</td>
-      <td className={styles.temp}>
+      <td className={styles.time} style={{ verticalAlign: 'top' }}>{formatTime(slot.time)}</td>
+      <td className={styles.temp} style={{ verticalAlign: 'top' }}>
         {slot.tempC !== null ? `${slot.tempC}°C` : '—'}
       </td>
-      <td className={styles.cloudbase} style={{ color: cloudbaseColor(slot.cloudbaseM) }}>
+      <td className={styles.cloudbase} style={{ color: cloudbaseColor(slot.cloudbaseM), verticalAlign: 'top' }}>
         {slot.cloudbaseM !== null ? `${slot.cloudbaseM.toLocaleString()} m` : '—'}
       </td>
       <td className={styles.wind}>
-        {slot.wind.speedKmh !== null ? (
-          <span className={styles.windInner}>
-            {slot.wind.directionDeg !== null && (
-              <WindDirectionArrow directionDeg={slot.wind.directionDeg} size={18} />
-            )}
-            <span>{slot.wind.speedKmh} km/h</span>
-            {slot.wind.directionCompass && (
-              <span className={styles.compass}>{slot.wind.directionCompass}</span>
-            )}
-            {slot.wind.gustKmh !== null && (
-              <span className={styles.gust}>G{slot.wind.gustKmh}</span>
-            )}
-          </span>
-        ) : (
-          '—'
-        )}
+        <span className={styles.windStack}>
+          {ALT_WINDS.map(({ key, label }) => (
+            <AltWind key={label} wind={slot[key]} label={label} />
+          ))}
+        </span>
       </td>
     </tr>
   );

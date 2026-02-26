@@ -89,10 +89,16 @@
   white-space: nowrap;
 }
 
-.windInner {
+.windStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.altWind {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .compass {
@@ -103,6 +109,12 @@
 .gust {
   color: #64748b;
   font-size: 0.75rem;
+}
+
+.altLabel {
+  color: #475569;
+  font-size: 0.7rem;
+  min-width: 2.5rem;
 }
 
 .status {

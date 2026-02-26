@@ -40,6 +40,9 @@ export interface GfsForecastSlot {
   dewpoint_c: number;
   cloudbase_m: number;
   wind: GfsWindReading;
+  wind_1000m: GfsWindReading;
+  wind_1500m: GfsWindReading;
+  wind_2000m: GfsWindReading;
 }
 
 export interface GfsForecastResponse {
@@ -76,6 +79,9 @@ export interface ForecastSlot {
   tempC: number;
   cloudbaseM: number;
   wind: WindReading;
+  wind1000m: WindReading;
+  wind1500m: WindReading;
+  wind2000m: WindReading;
 }
 
 export interface DayForecast {
